@@ -1,0 +1,9 @@
+
+train: C:\Users\Waleed\Desktop\yolo object\model train\train  # Path to training images
+val: C:\Users\Waleed\Desktop\yolo object\model train\val      # Path to validation images
+
+nc: 13  # Number of classes
+
+names: ['fresh apple', 'fresh guava', 'fresh orange', 'fresh pear', 'medium fresh apple', 'medium fresh guava', 'medium fresh orange', 'medium fresh pear', 'non fruits', 'rotten apple', 'rotten guava', 'rotten orange', 'rotten pear']
+
+

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">
+    <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet">
+
+
+    <title>Fruits Freshness Detection</title>
+  </head>
+  <body class="bg-gray-200">
+    <header class="text-gray-600 body-font -my-8">
+        <div class="container mx-auto flex flex-wrap p-5 flex-col md:flex-row items-center">
+          <a class="flex title-font font-medium items-center text-gray-900 mb-4 md:mb-0">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-10 h-10 text-white p-2 bg-green-500 rounded-full" viewBox="0 0 24 24">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+            </svg>
+            <span class="ml-3 text-xl">Fruits Freshness Detection</span>
+          </a>
+          <nav class="md:ml-auto flex flex-wrap items-center text-base justify-center">
+            <a href="/" class="mr-5 hover:text-gray-900">Home</a>
+            <a href="/about" class="mr-5 hover:text-gray-900">About us</a>
+            <a href="/prediction" class="mr-5 hover:text-gray-900">Prediction</a>
+            
+          </nav>
+        </div>
+      </header><hr>
+      <section class="text-gray-600 body-font -my-8">
+        <div class="container px-5 py-24 mx-auto">
+          <div class="flex flex-col text-center w-full mb-20">
+            
+            <h1 class="sm:text-3xl text-2xl font-medium title-font mb-4 text-gray-900">Fruits Freshness Detection</h1>
+            <h2 class="text-xs text-green-500 tracking-widest font-medium title-font mb-1">Machine learning project</h2>
+            <p class="lg:w-2/3 mx-auto leading-relaxed text-base">Our project checks if fruits are fresh or not using a smart system. It's quick and easy, helping you pick the best fruit every time. Say goodbye to guessing and enjoy tasty, fresh fruits!</p>
+            <table class="table table-striped mt-4">
+              <thead class="thead-dark">
+                  <tr>
+                      <th>Images</th>
+                      <th>Prediction</th>
+                      <th>Confidence</th>
+                  </tr>
+              </thead>
+              <tbody>
+                {% for result in results %}
+                <tr>
+                    <td>{{ result.filename }}</td>
+                    <td>{{ result.prediction }}</td>
+                    <td>{{ result.confidence }}%</td>
+                </tr>
+                {% endfor %}
+                
+              </tbody>
+          </table>
+          <div>
+            <h2 class="text-xl font-bold">Average Confidence: {{ average_confidence }}%</h2>
+            <h2 class="text-xl font-bold">Most Common Prediction: {{ most_common_prediction }} ({{ most_common_percentage|default(0, true)|round(2) }}%)</h2>
+
+          
+        </div>
+       </div>
+          <div class="center">
+            <form action="/prediction" method="POST" enctype="multipart/form-data">
+              <div class="mb-3">
+                  <label for="fruit" class="form-label">Select Fruit Image</label>
+                  <input type="file" class="form-control" id="fruit" name="fruit" aria-describedby="fileHelp" multiple onchange="updateFileName()">
+                  <div id="fileHelp" class="form-text">Your image is only used for freshness evaluation</div>
+                  <video id="videoPreview" style="width: 50%; display: none;"></video>
+                  <div id="imagePreviewContainer" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+
+              </div>
+              <button type="button" class="btn btn-primary" onclick="openCamera()">Scan</button>
+              <button type="submit" class="btn btn-success">Predict</button>
+          </form>
+        </div>
+        </div>
+      </section>
+
+    <script>
+      function openCamera() {
+        const video = document.getElementById('videoPreview');
+        video.style.display = 'block'; // Show the video preview for live feed
+    
+        navigator.mediaDevices.getUserMedia({ video: true })
+        .then(function(stream) {
+            video.srcObject = stream;
+            video.play();
+            var count = 0;
+            const dataTransfer = new DataTransfer(); // Create a new DataTransfer object to hold all files
+            const interval = setInterval(() => {
+                if (count >= 5) { // Capture 10 images
+                    clearInterval(interval);
+                    video.pause();
+                    video.style.display = 'none'; // Hide the video element
+                    video.srcObject.getTracks().forEach(function(track) {
+                        track.stop();
+                    });
+                    document.getElementById('fruit').files = dataTransfer.files; // Update the file input with all captured files
+                    return;
+                }
+    
+                const canvas = document.createElement('canvas');
+                canvas.width = 640;
+                canvas.height = 480;
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0, 640, 480);
+                canvas.toBlob(function(blob) {
+                    const file = new File([blob], `capture${count}.png`, { type: "image/png" });
+                    dataTransfer.items.add(file); // Add new file to the DataTransfer object
+                    updateFilePreviews(file, count); // Call function to update the previews
+    
+                    count++;
+                }, 'image/png');
+            }, 3000); // Delay before each capture to show live video
+        }).catch(function(error) {
+            console.error("Error accessing the camera: ", error);
+        });
+    }
+    
+    function updateFilePreviews(file, count) {
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer'); // Assuming this container exists in HTML
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.width = 160; // Set the width for the preview images
+        img.height = 120; // Set the height for the preview images
+        img.alt = `Captured Image ${count}`;
+        imagePreviewContainer.appendChild(img); // Add the new image to the preview container
+    }
+
+    function updateFileName() {
+      const fileInput = document.getElementById('fruit'); // Assuming the file input has an id of 'fruit'
+      const imagePreviewContainer = document.getElementById('imagePreviewContainer'); // Assuming this container exists in HTML
+      imagePreviewContainer.innerHTML = ''; // Clear existing previews
+  
+      for(let i = 0; i < fileInput.files.length; i++) {
+          const file = fileInput.files[i];
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(file);
+          img.width = 160; // Set the width for the preview images
+          img.height = 120; // Set the height for the preview images
+          img.alt = `Uploaded Image ${i}`;
+          imagePreviewContainer.appendChild(img); // Add the new image to the preview container
+      }
+  }
+    
+  </script>
+       
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-U1DAWAznBHeqEIlVSCgzq+c9gqGAJn5c/t99JyeKa9xxaYpSvHU5awsuZVVFIhvj" crossorigin="anonymous"></script>
+      
+                 
+
+  </body>
+</html>
