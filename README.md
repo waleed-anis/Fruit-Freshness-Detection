@@ -26,6 +26,12 @@ Plus one extra class, `non fruits`, so the model can ignore objects that are not
 |------|-------------|
 | `app.py` | Flask web app with live webcam detection |
 | `file.py` | Simple OpenCV window for testing the model (press `q` to quit) |
+| `01_dataset_preparation.ipynb` | Splitting the dataset and fixing label files |
+| `02_rename_images_and_baseline_yolo.ipynb` | Renaming images and a baseline test with pretrained YOLOv8n |
+| `03_train_yolov8.ipynb` | Training the model (70 epochs, 640 px) and plotting results |
+| `04_evaluate_on_test_images.ipynb` | Running the model on test images in a grid |
+| `05_webcam_detection.ipynb` | Live webcam detection |
+| `06_webcam_demo_expo.ipynb` | Threaded live demo used for an expo |
 | `models/best.pt` | Trained YOLOv8 weights |
 | `templates/`, `static/` | Web pages (home, about, prediction) and images |
 | `fruits_detection.yaml` | Dataset configuration (classes) used for training |
